@@ -1,6 +1,6 @@
 pkgbase = downmark
 	pkgdesc = Lightweight Markdown editor with live preview
-	pkgver = 0.2.5
+	pkgver = 0.2.6
 	pkgrel = 1
 	url = https://github.com/SirOpolov/downmark
 	arch = x86_64
@@ -13,7 +13,7 @@ pkgbase = downmark
 	depends = glib2
 	depends = gcc-libs
 	depends = glibc
-	source = downmark-0.2.5.tar.gz::https://github.com/SirOpolov/downmark/archive/refs/tags/v0.2.5.tar.gz
-	sha256sums = 9f99e2f73bc64d00e4daf88605798a308c0d858d30e21a7a871b631bddf9e518
+	source = downmark-0.2.6.tar.gz::https://github.com/SirOpolov/downmark/archive/refs/tags/v0.2.6.tar.gz
+	sha256sums = b972ce13d75e15a68fa28384fd3c5d732276fc4362a2ff36f45d4b03f61e5257
 
 pkgname = downmark
