@@ -113,6 +113,7 @@ pub fn scheme(dark: bool) -> String {
     for (level, scale) in [(1, "1.5"), (2, "1.3"), (3, "1.15"), (4, "1"), (5, "1"), (6, "1")] {
         styles += &format!("  <style name=\"downmark:h{level}\" foreground=\"{heading}\" bold=\"true\" scale=\"{scale}\"/>\n");
     }
+    let (black, yellow) = ("#000000", "#f6d32d");
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <style-scheme id="{id}" name="{name}" version="1.0" parent-scheme="{parent}">
@@ -122,6 +123,7 @@ pub fn scheme(dark: bool) -> String {
   <style name="downmark:table" foreground="{dim}"/>
   <style name="markdown:code-span" background="{code_bg}"/>
   <style name="markdown:blockquote-marker" foreground="{dim}" bold="true"/>
+  <style name="search-match" foreground="{black}" background="{yellow}"/>
 </style-scheme>
 "#
     )
@@ -187,5 +189,12 @@ mod tests {
         assert!(scheme(false).contains(r#"id="downmark" name="downmark" version="1.0" parent-scheme="Adwaita">"#));
         assert!(scheme(true).contains(r#"id="downmark-dark" name="downmark dark" version="1.0" parent-scheme="Adwaita-dark">"#));
         assert!(scheme(true).contains(r#"<style name="downmark:h1""#));
+    }
+
+    #[test]
+    fn search_matches_have_black_text() {
+        for dark in [false, true] {
+            assert!(scheme(dark).contains(r##"<style name="search-match" foreground="#000000" background="#f6d32d"/>"##));
+        }
     }
 }

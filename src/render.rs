@@ -54,6 +54,7 @@ img { max-width: 100%; }
 .code:hover .copy { opacity: 1; }
 @media print { :root { color-scheme: light; } .copy { display: none; } }
 a { color: #3584e4; }
+::search-text { color: #000; background: #f6d32d; }
 ";
 
 pub const TOP_MARGIN: i32 = 8;
@@ -156,6 +157,11 @@ mod tests {
 .copy { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font: 12px sans-serif; border-radius: 4px; background: rgba(127,127,127,.25); color: inherit; text-decoration: none; opacity: 0; }
 .code:hover .copy { opacity: 1; }
 @media print { :root { color-scheme: light; } .copy { display: none; } }"));
+    }
+
+    #[test]
+    fn search_matches_have_black_text() {
+        assert!(page("").contains("::search-text { color: #000; background: #f6d32d; }"));
     }
 
     #[test]
