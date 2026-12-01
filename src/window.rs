@@ -429,12 +429,9 @@ impl Doc {
     }
 
     fn find(&self, text: &str, step: Find) {
-        let finder = self.preview.find_controller();
         if text.is_empty() {
             self.search.settings().set_search_text(None);
-            if let Some(finder) = finder {
-                finder.search_finish();
-            }
+            self.find_in_preview("", Find::Changed);
             return;
         }
         self.search.settings().set_search_text(Some(text));
@@ -451,13 +448,17 @@ impl Doc {
             self.buffer.select_range(&start, &end);
             self.view.scroll_to_mark(&self.buffer.get_insert(), 0.1, false, 0.0, 0.0);
         }
-        if let Some(finder) = finder {
-            match step {
-                Find::Changed => finder.search(text, (webkit6::FindOptions::CASE_INSENSITIVE | webkit6::FindOptions::WRAP_AROUND).bits(), u32::MAX),
-                Find::Next => finder.search_next(),
-                Find::Previous => finder.search_previous(),
-            }
-        }
+        self.find_in_preview(text, step);
+    }
+
+    fn find_in_preview(&self, text: &str, step: Find) {
+        let step = match step {
+            Find::Changed => 0,
+            Find::Next => 1,
+            Find::Previous => -1,
+        };
+        let script = render::find_script(text, step);
+        self.preview.evaluate_javascript(&script, None, None, None::<&gio::Cancellable>, |_| {});
     }
 
     fn toast(&self, message: &str) {

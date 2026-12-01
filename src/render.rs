@@ -54,8 +54,34 @@ img { max-width: 100%; }
 .code:hover .copy { opacity: 1; }
 @media print { :root { color-scheme: light; } .copy { display: none; } }
 a { color: #3584e4; }
-::search-text { color: #000; background: #f6d32d; }
+::highlight(find) { color: #000; background: #f6d32d; }
+::highlight(find-current) { color: #000; background: #ff7800; }
 ";
+
+const FIND: &str = "(function (query, step) {
+  const s = window.findState || (window.findState = { i: -1, ranges: [] });
+  if (step === 0) {
+    s.i = -1;
+    s.ranges = [];
+    const needle = query.toLowerCase();
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node; needle && (node = walk.nextNode());) {
+      const hay = node.data.toLowerCase();
+      for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + needle.length)) {
+        const range = new Range();
+        range.setStart(node, at);
+        range.setEnd(node, at + needle.length);
+        s.ranges.push(range);
+      }
+    }
+  }
+  const n = s.ranges.length;
+  s.i = n ? (((step === 0 ? 0 : s.i + step) % n) + n) % n : -1;
+  const current = s.ranges[s.i];
+  CSS.highlights.set('find', new Highlight(...s.ranges));
+  CSS.highlights.set('find-current', current ? new Highlight(current) : new Highlight());
+  if (current) current.startContainer.parentElement.scrollIntoView({ block: 'center' });
+})";
 
 pub const TOP_MARGIN: i32 = 8;
 
@@ -76,9 +102,14 @@ pub fn update_script(body: &str) -> String {
     format!("document.body.innerHTML = {};", serde_json::Value::from(body))
 }
 
+/// Highlights matches of `query` in the preview. `step` 0 starts a new search, 1 and -1 move to the next or previous match.
+pub fn find_script(query: &str, step: i32) -> String {
+    format!("{FIND}({}, {step});", serde_json::Value::from(query))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{copied_text, page, to_html, update_script};
+    use super::{copied_text, find_script, page, to_html, update_script};
 
     #[test]
     fn code_block_gets_copy_link_with_its_text() {
@@ -161,7 +192,16 @@ mod tests {
 
     #[test]
     fn search_matches_have_black_text() {
-        assert!(page("").contains("::search-text { color: #000; background: #f6d32d; }"));
+        let html = page("");
+        assert!(html.contains("::highlight(find) { color: #000; background: #f6d32d; }"));
+        assert!(html.contains("::highlight(find-current) { color: #000; background: #ff7800; }"));
+    }
+
+    #[test]
+    fn find_script_embeds_query_as_json_and_step() {
+        let script = find_script("a\"</b>", -1);
+        assert!(script.ends_with(r#"})("a\"</b>", -1);"#));
+        assert!(script.contains("CSS.highlights.set('find'"));
     }
 
     #[test]
