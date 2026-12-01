@@ -1,6 +1,6 @@
 # Maintainer: SirOpolov <https://github.com/SirOpolov>
 pkgname=downmark
-pkgver=0.2.6
+pkgver=0.2.7
 pkgrel=1
 pkgdesc='Lightweight Markdown editor with live preview'
 arch=('x86_64')
@@ -9,7 +9,7 @@ license=('MIT')
 depends=('gtk4' 'libadwaita' 'gtksourceview5' 'webkitgtk-6.0' 'glib2' 'gcc-libs' 'glibc')
 makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('b972ce13d75e15a68fa28384fd3c5d732276fc4362a2ff36f45d4b03f61e5257')
+sha256sums=('9ab31a548a2df42843646a9b011918dac80b32c99ab9368a53ae0371bfe76c63')
 
 prepare() {
   cd "$pkgname-$pkgver"
